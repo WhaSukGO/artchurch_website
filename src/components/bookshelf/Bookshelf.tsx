@@ -6,7 +6,7 @@ import { Book } from '@/data/types';
 import { BookItem } from './BookItem';
 
 // Scroll sensitivity: higher = slower scroll, more precise control
-const SENSITIVITY = 300;
+const SENSITIVITY = 600;
 // Spacing between book centers in "units" (normalized space)
 const ITEM_SPACING = 0.18;
 
@@ -18,8 +18,8 @@ export function Bookshelf({ books }: BookshelfProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollPosition = useMotionValue(0);
   const smoothScrollPosition = useSpring(scrollPosition, {
-    stiffness: 300,
-    damping: 35,
+    stiffness: 150,
+    damping: 25,
   });
   const [currentScroll, setCurrentScroll] = useState(0);
 
@@ -97,7 +97,7 @@ export function Bookshelf({ books }: BookshelfProps) {
     const itemPosition = index * ITEM_SPACING;
     const offset = (itemPosition - currentScroll) / ITEM_SPACING;
     // Normalize to -1 to 1 range (items beyond this will be clamped)
-    return offset / 3; // 3 books visible on each side
+    return offset / 5; // 5 books visible on each side
   };
 
   return (
@@ -115,7 +115,7 @@ export function Bookshelf({ books }: BookshelfProps) {
       />
 
       {/* Book container */}
-      <div className="relative w-32 h-48">
+      <div className="relative w-40 h-60">
         {books.map((book, index) => {
           const offset = getOffsetFromCenter(index);
           return (
