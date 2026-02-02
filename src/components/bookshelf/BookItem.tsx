@@ -56,19 +56,18 @@ export function BookItem({ book, offsetFromCenter }: BookItemProps) {
         opacity,
       }}
       transition={{
-        type: 'spring',
-        stiffness: 200,
-        damping: 25,
+        type: 'tween',
+        duration: 0.15,
       }}
       whileHover={{
-        y: translateY - 20,
-        scale: scale * 1.05,
+        y: translateY,
+        // scale: scale * 1.05, Scaling triggers translation bug
         transition: { duration: 0.2 },
       }}
       onClick={() => setSelectedBook(isSelected ? null : book)}
     >
       <div
-        className="relative w-40 h-60 rounded-sm shadow-2xl flex flex-col justify-end overflow-hidden"
+        className="relative w-70 h-90 rounded-sm shadow-2xl flex flex-col justify-end overflow-hidden"
         style={{
           backgroundColor: book.coverColor,
           border: '1px solid rgba(255,255,255,0.1)',

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { motion, useMotionValue, useSpring, animate } from 'framer-motion';
+import { motion, useMotionValue, animate } from 'framer-motion';
 import { Book } from '@/data/types';
 import { BookItem } from './BookItem';
 
@@ -17,10 +17,6 @@ interface BookshelfProps {
 export function Bookshelf({ books }: BookshelfProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollPosition = useMotionValue(0);
-  const smoothScrollPosition = useSpring(scrollPosition, {
-    stiffness: 150,
-    damping: 25,
-  });
   const [currentScroll, setCurrentScroll] = useState(0);
 
   // Calculate the center index based on book count
@@ -43,13 +39,13 @@ export function Bookshelf({ books }: BookshelfProps) {
     [scrollPosition, books.length]
   );
 
-  // Subscribe to smooth scroll updates
+  // Subscribe to scroll updates
   useEffect(() => {
-    const unsubscribe = smoothScrollPosition.on('change', (value) => {
+    const unsubscribe = scrollPosition.on('change', (value) => {
       setCurrentScroll(value);
     });
     return unsubscribe;
-  }, [smoothScrollPosition]);
+  }, [scrollPosition]);
 
   // Attach wheel listener
   useEffect(() => {
@@ -81,9 +77,8 @@ export function Bookshelf({ books }: BookshelfProps) {
         const clampedPosition = Math.max(0, Math.min(maxScroll, newPosition));
 
         animate(scrollPosition, clampedPosition, {
-          type: 'spring',
-          stiffness: 300,
-          damping: 30,
+          type: 'tween',
+          duration: 0.15,
         });
       }
     };
@@ -97,7 +92,7 @@ export function Bookshelf({ books }: BookshelfProps) {
     const itemPosition = index * ITEM_SPACING;
     const offset = (itemPosition - currentScroll) / ITEM_SPACING;
     // Normalize to -1 to 1 range (items beyond this will be clamped)
-    return offset / 5; // 5 books visible on each side
+    return offset / 8; // 5 books visible on each side
   };
 
   return (
