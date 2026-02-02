@@ -14,7 +14,8 @@ interface BookItemProps {
 }
 
 export function BookItem({ book, offsetFromCenter }: BookItemProps) {
-  const { selectedBook, setSelectedBook } = useBookshelfStore();
+  const { selectedBook, setSelectedBook, viewMode, enterChapterView } =
+    useBookshelfStore();
   const isSelected = selectedBook?.id === book.id;
 
   // Clamp offset to valid range
@@ -64,7 +65,13 @@ export function BookItem({ book, offsetFromCenter }: BookItemProps) {
         // scale: scale * 1.05, Scaling triggers translation bug
         transition: { duration: 0.2 },
       }}
-      onClick={() => setSelectedBook(isSelected ? null : book)}
+      onClick={() => {
+        if (viewMode === 'books') {
+          enterChapterView(book);
+        } else {
+          setSelectedBook(isSelected ? null : book);
+        }
+      }}
     >
       <div
         className="relative w-70 h-90 rounded-sm shadow-2xl flex flex-col justify-end overflow-hidden"

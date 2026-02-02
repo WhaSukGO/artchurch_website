@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { motion, useMotionValue, animate } from 'framer-motion';
 import { Book } from '@/data/types';
 import { BookItem } from './BookItem';
+import { useBookshelfStore } from '@/stores/useBookshelfStore';
 
 // Scroll sensitivity: higher = slower scroll, more precise control
 const SENSITIVITY = 600;
@@ -18,6 +19,7 @@ export function Bookshelf({ books }: BookshelfProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollPosition = useMotionValue(0);
   const [currentScroll, setCurrentScroll] = useState(0);
+  const { setCenteredItem } = useBookshelfStore();
 
   // Calculate the center index based on book count
   const centerIndex = Math.floor(books.length / 2);
@@ -39,13 +41,18 @@ export function Bookshelf({ books }: BookshelfProps) {
     [scrollPosition, books.length]
   );
 
-  // Subscribe to scroll updates
+  // Subscribe to scroll updates and track centered item
   useEffect(() => {
     const unsubscribe = scrollPosition.on('change', (value) => {
       setCurrentScroll(value);
+
+      // Calculate centered item index
+      const centeredIndex = Math.round(value / ITEM_SPACING);
+      const clampedIndex = Math.max(0, Math.min(books.length - 1, centeredIndex));
+      setCenteredItem(books[clampedIndex] || null);
     });
     return unsubscribe;
-  }, [scrollPosition]);
+  }, [scrollPosition, books, setCenteredItem]);
 
   // Attach wheel listener
   useEffect(() => {
@@ -58,11 +65,12 @@ export function Bookshelf({ books }: BookshelfProps) {
     };
   }, [handleWheel]);
 
-  // Initialize to center position
+  // Initialize to center position and set initial centered item
   useEffect(() => {
     const centerPosition = centerIndex * ITEM_SPACING;
     scrollPosition.set(centerPosition);
-  }, [centerIndex, scrollPosition]);
+    setCenteredItem(books[centerIndex] || null);
+  }, [centerIndex, scrollPosition, books, setCenteredItem]);
 
   // Handle keyboard navigation
   useEffect(() => {
@@ -98,7 +106,7 @@ export function Bookshelf({ books }: BookshelfProps) {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-screen flex items-center justify-center overflow-hidden"
+      className="relative w-full h-screen flex items-end justify-center overflow-hidden pb-32"
     >
       {/* Ambient glow */}
       <div
@@ -125,12 +133,12 @@ export function Bookshelf({ books }: BookshelfProps) {
 
       {/* Scroll indicator */}
       <motion.div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/30 text-sm"
+        className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white/30 text-sm"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1 }}
       >
-        Scroll or use arrow keys to browse
+        예술교회
       </motion.div>
     </div>
   );
