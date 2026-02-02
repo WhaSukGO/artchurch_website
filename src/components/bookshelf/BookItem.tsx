@@ -14,9 +14,8 @@ interface BookItemProps {
 }
 
 export function BookItem({ book, offsetFromCenter }: BookItemProps) {
-  const { selectedBook, setSelectedBook, viewMode, enterChapterView } =
+  const { viewMode, enterChapterView, enterPageView } =
     useBookshelfStore();
-  const isSelected = selectedBook?.id === book.id;
 
   // Clamp offset to valid range
   const clampedOffset = Math.max(-1, Math.min(1, offsetFromCenter));
@@ -68,8 +67,8 @@ export function BookItem({ book, offsetFromCenter }: BookItemProps) {
       onClick={() => {
         if (viewMode === 'books') {
           enterChapterView(book);
-        } else {
-          setSelectedBook(isSelected ? null : book);
+        } else if (viewMode === 'chapters') {
+          enterPageView(book);
         }
       }}
     >
@@ -108,14 +107,6 @@ export function BookItem({ book, offsetFromCenter }: BookItemProps) {
           )}
         </div>
 
-        {/* Selection indicator */}
-        {isSelected && (
-          <motion.div
-            className="absolute inset-0 border-2 border-white/50 rounded-sm"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-          />
-        )}
       </div>
     </motion.div>
   );

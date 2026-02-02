@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { Book } from '@/data/types';
 
-type ViewMode = 'books' | 'chapters';
+type ViewMode = 'books' | 'chapters' | 'pages';
 
 interface BookshelfState {
   selectedBook: Book | null;
@@ -12,6 +12,11 @@ interface BookshelfState {
   currentBook: Book | null;
   enterChapterView: (book: Book) => void;
   exitChapterView: () => void;
+
+  // 페이지 보기 상태
+  currentChapter: Book | null;
+  enterPageView: (chapter: Book) => void;
+  exitPageView: () => void;
 
   // 중앙 아이템 추적
   centeredItem: Book | null;
@@ -38,6 +43,21 @@ export const useBookshelfStore = create<BookshelfState>((set) => ({
       viewMode: 'books',
       currentBook: null,
       selectedBook: null,
+    }),
+
+  // 페이지 보기 초기 상태
+  currentChapter: null,
+
+  enterPageView: (chapter) =>
+    set({
+      viewMode: 'pages',
+      currentChapter: chapter,
+    }),
+
+  exitPageView: () =>
+    set({
+      viewMode: 'chapters',
+      currentChapter: null,
     }),
 
   // 중앙 아이템 초기 상태
